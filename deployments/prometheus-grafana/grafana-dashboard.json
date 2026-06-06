@@ -1,0 +1,92 @@
+{
+	"annotations": { "list": [] },
+	"editable": true,
+	"gnetId": null,
+	"graphTooltip": 0,
+	"id": null,
+	"links": [],
+	"panels": [
+		{
+			"id": 1,
+			"gridPos": { "h": 8, "w": 24, "x": 0, "y": 0 },
+			"title": "Scheduler jitter percentiles (ns)",
+			"type": "graph",
+			"targets": [
+				{
+					"expr": "histogram_quantile(0.50, sum(rate(wacker_watch_sched_jitter_ns_bucket[5m])) by (le, process_name))",
+					"legendFormat": "p50 - {{process_name}}",
+					"refId": "A"
+				},
+				{
+					"expr": "histogram_quantile(0.95, sum(rate(wacker_watch_sched_jitter_ns_bucket[5m])) by (le, process_name))",
+					"legendFormat": "p95 - {{process_name}}",
+					"refId": "B"
+				},
+				{
+					"expr": "histogram_quantile(0.99, sum(rate(wacker_watch_sched_jitter_ns_bucket[5m])) by (le, process_name))",
+					"legendFormat": "p99 - {{process_name}}",
+					"refId": "C"
+				}
+			],
+			"lines": true
+		},
+		{
+			"id": 2,
+			"gridPos": { "h": 6, "w": 12, "x": 0, "y": 8 },
+			"title": "Top processes by p99 jitter (ns)",
+			"type": "table",
+			"targets": [
+				{
+					"expr": "topk(10, histogram_quantile(0.99, sum(rate(wacker_watch_sched_jitter_ns_bucket[5m])) by (le, process_name)))",
+					"legendFormat": "{{process_name}}",
+					"refId": "A"
+				}
+			]
+		},
+		{
+			"id": 3,
+			"gridPos": { "h": 6, "w": 12, "x": 12, "y": 8 },
+			"title": "Jitter distribution (bucket counts)",
+			"type": "heatmap",
+			"targets": [
+				{
+					"expr": "sum(rate(wacker_watch_sched_jitter_ns_bucket[5m])) by (le)",
+					"refId": "A"
+				}
+			]
+		},
+		{
+			"id": 4,
+			"gridPos": { "h": 4, "w": 6, "x": 0, "y": 14 },
+			"title": "Overall p99 jitter (ns)",
+			"type": "stat",
+			"targets": [
+				{
+					"expr": "histogram_quantile(0.99, sum(rate(wacker_watch_sched_jitter_ns_bucket[5m])) by (le))",
+					"refId": "A"
+				}
+			]
+		}
+	],
+	"refresh": "10s",
+	"schemaVersion": 30,
+	"style": "dark",
+	"tags": ["wacker-watch", "ebpf", "observability"],
+	"templating": {
+		"list": [
+			{
+				"type": "datasource",
+				"name": "datasource",
+				"label": "Prometheus",
+				"query": "prometheus",
+				"current": { "text": "Prometheus", "value": "Prometheus" }
+			}
+		]
+	},
+	"time": { "from": "now-1h", "to": "now" },
+	"timepicker": {},
+	"title": "Wacker-Watch Scheduler Jitter",
+	"uid": "wacker-watch",
+	"version": 1
+}
+

@@ -1,0 +1,33 @@
+(# Prometheus configuration for Wacker-Watch demo
+# - Scrapes the Python collector on port 8000 (metrics at /metrics)
+# - Includes Prometheus and Grafana scrape targets for convenience
+# Notes: When Prometheus runs inside Docker, either use host networking or
+# set the `wacker_watch` target to the host's IP. `host.docker.internal` is
+# supported on some Docker setups and useful for demos.
+global:
+	scrape_interval: 15s
+	evaluation_interval: 15s
+	external_labels:
+		monitor: "wacker-watch"
+
+scrape_configs:
+	- job_name: 'prometheus'
+		static_configs:
+			- targets: ['localhost:9090']
+
+	- job_name: 'wacker_watch'
+		metrics_path: /metrics
+		honor_labels: true
+		static_configs:
+			# Try host.docker.internal for Docker -> host communications; fallback to localhost
+			- targets: ['host.docker.internal:8000', 'localhost:8000']
+
+	- job_name: 'grafana'
+		static_configs:
+			- targets: ['localhost:3000']
+
+# Optional: add alerting/rule files here if needed in the future
+# rule_files:
+#   - /etc/prometheus/alert.rules
+)
+

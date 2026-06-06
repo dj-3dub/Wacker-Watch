@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  prometheus:
+    image: prom/prometheus:v3.1.0  # Upstream performance engine track
+    container_name: wacker_prometheus
+    user: "nobody"                 # Force drop privileges to non-root inside the container
+    volumes:
+      - ./prometheus-grafana/prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana-enterprise:13.0.1  # Enterprise hardened baseline track
+    container_name: wacker_grafana
+    user: "472"                                # Force execution explicitly as the restricted 'grafana' system UID
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    restart: unless-stopped

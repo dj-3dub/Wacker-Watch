@@ -1,130 +1,184 @@
-Wacker-Watch
-=============
+# Wacker-Watch
 
-Elevator pitch
----------------
+## Executive Summary
 
-Wacker-Watch is a compact systems observability tool that leverages eBPF to detect and surface scheduler "jitter" (off-CPU latency) with nanosecond precision, exporting rich Prometheus metrics for lightweight, production-friendly monitoring. It's a conversation-ready project that demonstrates kernel-level instrumentation, safe userland integration, and end-to-end observability.
+Wacker-Watch is a Linux performance observability project I built to better understand scheduler latency, CPU contention, and system jitter in environments where low-latency performance matters.
 
-Why this project stands out
--------------------------
+As I continue developing skills relevant to platform engineering and performance-sensitive infrastructure, I wanted to move beyond traditional monitoring and gain visibility into how Linux behaves at the kernel level. Rather than relying solely on application metrics, I wanted to understand the scheduling delays that can impact real-world performance.
 
-- **Systems depth, approachable stack:** Combines kernel-space eBPF probes with a crisp Python userland using BCC.
+This project uses eBPF and BCC to collect scheduler latency data directly from the Linux kernel, exports those metrics to Prometheus, and visualizes them through Grafana dashboards. The result is a lightweight observability platform capable of identifying scheduling delays before they become application-level problems.
+
+Through this project I gained hands-on experience with:
+
+- Linux kernel observability
+- eBPF/BCC development
+- Prometheus instrumentation
+- Grafana dashboard design
+- Docker-based deployment
+- Performance troubleshooting and analysis
+
+While Wacker-Watch is a homelab project, it reflects the same engineering mindset used in production environments: measure first, understand the system, and use data to drive decisions.
+
+---
+
+## Elevator Pitch
+
+Wacker-Watch is a compact systems observability tool that leverages eBPF to detect and surface scheduler "jitter" (off-CPU latency) with nanosecond precision, exporting rich Prometheus metrics for lightweight, production-friendly monitoring.
+
+It is a conversation-ready project that demonstrates kernel-level instrumentation, safe userland integration, and end-to-end observability.
+
+---
+
+## Why This Project Stands Out
+
+- **Systems depth, approachable stack:** Combines kernel-space eBPF probes with a clean Python userland using BCC.
 - **Practical observability:** Exposes Prometheus metrics and includes Grafana-ready assets for visualization.
-- **Security & safety minded:** Designed to run with minimal privileges in containers and prioritized non-root and restricted UIDs in deployment artifacts.
+- **Security and safety minded:** Designed to run with minimal privileges in containers and prioritizes non-root deployment patterns.
+- **Production-focused thinking:** Emphasizes operational visibility, performance analysis, and measurable system behavior.
+- **Portfolio relevance:** Demonstrates Linux internals, observability engineering, automation, and troubleshooting skills commonly required in platform engineering and SRE roles.
 
-Technical highlights
---------------------
+---
 
-- **eBPF via BCC:** The eBPF program is embedded and loaded from `cmd/wacker_watch.py` using the BCC framework, attaching a tracepoint to `sched_switch` to measure off-CPU duration.
-- **Efficient eventing:** Uses a perf buffer to stream significant jitter events to userland only when thresholds are exceeded, minimizing kernel-to-user overhead.
-- **Prometheus instrumentation:** A custom `Histogram` with exponential buckets captures jitter in nanoseconds, ready for high-resolution alerting and SLOs.
-- **Dockerized observability stack:** Includes `deployments/docker-compose.yml` to run Prometheus and Grafana for fast demos and playback.
+## What This Project Demonstrates
 
-Quick architecture
-------------------
+This project was intentionally designed to explore Linux performance observability while demonstrating skills that are directly applicable to platform engineering, site reliability engineering (SRE), and performance-focused infrastructure roles.
 
-1. Kernel tracepoint (`sched_switch`) records timestamps and submits latency events via a perf buffer.
-2. Python userland (BCC) receives events, labels them by process name, and records them into Prometheus metrics.
-3. Prometheus scrapes the metrics; Grafana dashboards visualize patterns and outliers.
+### Linux Internals
 
-Key files
----------
+Leveraged eBPF and Linux scheduler tracepoints to collect kernel-level telemetry, providing visibility into off-CPU latency and scheduler behavior without modifying applications or impacting workloads.
 
-- [cmd/wacker_watch.py](cmd/wacker_watch.py)
-- [bpf/wacker_watch.bpf.c](bpf/wacker_watch.bpf.c) (placeholder — core eBPF is embedded in `cmd/wacker_watch.py`)
-- [deployments/docker-compose.yml](deployments/docker-compose.yml)
-- [deployments/prometheus-grafana/grafana-dashboard.json](deployments/prometheus-grafana/grafana-dashboard.json)
+### Observability Engineering
 
+Built an end-to-end observability pipeline that transforms low-level kernel events into actionable metrics using Prometheus and Grafana, enabling visibility into system performance trends and anomalies.
 
-Quick start (dev)
-------------------
+### Performance Analysis
 
-These steps assume a native Linux host or VM (eBPF requires a real Linux kernel).
+Created tooling capable of identifying scheduler latency, CPU contention, and system jitter that can affect application responsiveness and overall system performance.
 
-Install dependencies (Debian/Ubuntu example):
+### Automation and Operations
+
+Implemented automated deployment, validation workflows, smoke testing, and operational documentation to support repeatable and maintainable deployments.
+
+### Engineering Documentation
+
+Produced architecture diagrams, performance documentation, troubleshooting guides, and operational runbooks that mirror the standards typically found in production infrastructure environments.
+
+---
+
+## Technical Highlights
+
+- **eBPF via BCC:** Uses Linux scheduler tracepoints to measure off-CPU latency.
+- **Efficient eventing:** Streams jitter events to userland only when thresholds are exceeded.
+- **Prometheus instrumentation:** Custom histogram metrics capture scheduler jitter in nanoseconds.
+- **Dockerized observability stack:** Includes Prometheus and Grafana for rapid deployment and visualization.
+
+---
+
+## Quick Architecture
+
+1. Kernel tracepoint (`sched_switch`) records timestamps and submits latency events through a perf buffer.
+2. Python userland receives events and converts them into Prometheus metrics.
+3. Prometheus scrapes exported metrics.
+4. Grafana visualizes scheduler latency patterns and performance outliers.
+
+---
+
+## Key Files
+
+- `cmd/wacker_watch.py`
+- `bpf/wacker_watch.bpf.c`
+- `deployments/docker-compose.yml`
+- `deployments/prometheus-grafana/grafana-dashboard.json`
+
+---
+
+## Why I Built This
+
+This project started as a way to learn more about Linux scheduler behavior and kernel instrumentation.
+
+As my career interests have increasingly shifted toward platform engineering and low-latency infrastructure, I wanted a project that would help me move beyond systems administration and gain deeper visibility into how operating systems behave under load.
+
+Many high-performance environments depend on understanding latency, scheduling behavior, and resource contention. Building Wacker-Watch gave me practical experience with eBPF, observability engineering, and performance analysis while reinforcing the importance of measuring systems before attempting to optimize them.
+
+This project represents the type of work I enjoy most: Linux, automation, observability, performance engineering, and solving problems by understanding systems from the inside out.
+
+---
+
+## Quick Start (Development)
+
+These steps assume a native Linux host or VM.
 
 ```bash
-# Use the Makefile helper to install required packages
 sudo make deps
-
-# Or install manually:
-sudo apt-get update
-sudo apt-get install -y bpfcc-tools llvm clang python3-pip linux-headers-$(uname -r)
-pip3 install bcc prometheus_client
-```
-
-Run the collector (needs privileges to load eBPF):
-
-```bash
-# Preferred: use the Makefile wrapper
 sudo make run
-
-# Or run directly
-sudo python3 cmd/wacker_watch.py
-
-# Metrics endpoint: http://localhost:8000/metrics
 ```
 
-Notes:
-- The Python loader reads `bpf/wacker_watch.bpf.c` from disk; edit that file to change the probe logic.
-- You can run the collector inside a container, but the container must be started with the right capabilities (e.g. `--cap-add=CAP_BPF --cap-add=CAP_PERFMON`) and access to kernel headers/modules.
-- If you prefer avoiding full root, grant the binary `CAP_BPF`/`CAP_PERFMON` where your distro supports it, or run under a privileged debug VM.
+Metrics endpoint:
 
+```text
+http://localhost:8000/metrics
+```
 
-Quick start (demo with Prometheus + Grafana)
-------------------------------------------
+---
+
+## Quick Start (Prometheus + Grafana Demo)
 
 ```bash
-# Start the observability stack
-docker-compose -f deployments/docker-compose.yml up -d
-
-# Run the collector on the host (or in a container started with the needed capabilities)
-sudo python3 cmd/wacker_watch.py
-
-# Grafana: http://localhost:3000  (admin/admin)
-# Prometheus: http://localhost:9090
+docker compose -f deployments/docker-compose.yml up -d
+sudo make run
 ```
 
-What to look for in the dashboard
----------------------------------
+Grafana:
 
-- Spikes in `wacker_watch_sched_jitter_ns` grouped by process name.
-- Persistent outliers indicating processes frequently starved off-CPU.
-- Correlate jitter spikes with system load, I/O bursts, or scheduling policies.
+```text
+http://localhost:3000
+```
 
-Interview talking points (conversation starters)
-----------------------------------------------
+Prometheus:
 
-- Design choices: why embed the eBPF program in Python vs. compiling a standalone BPF object.
-- Performance trade-offs: perf buffer throughput, sampling vs. full coverage, and thresholding decisions.
-- Safety: how to avoid costly operations in kernel probes and why we limit perf submissions.
-- Observability: histogram bucket strategy (nanosecond buckets), cardinality management, and Alert Rule ideas.
-- Portability & ops: permissions required for eBPF, running in containers, and how to harden deployment for production.
-- Testing: ideas for unit testing userland parsing, integration testing with a CI-friendly eBPF harness, and chaos experiments to validate signals.
+```text
+http://localhost:9090
+```
 
-Possible extensions to discuss
-------------------------------
+---
 
-- Offloading heavy processing: move aggregation into a lightweight aggregator or use ring buffers for backpressure.
-- SLOs & alerting: concrete alerting rules for sustained jitter above thresholds per critical services.
-- Cross-node aggregation: ship metrics to a central long-term store and implement distributed correlation.
+## What To Look For
 
-How to run locally for an interview demo
----------------------------------------
+- Spikes in scheduler jitter metrics
+- Processes frequently experiencing off-CPU delays
+- Correlations between load, I/O activity, and scheduling latency
+- Potential performance bottlenecks before they become application-level issues
 
-- Bring a prepared Grafana view from `deployments/prometheus-grafana/grafana-dashboard.json` and a short synthetic load generator to trigger jitter.
-- Start the collector, open Grafana, and walk through: metric definition → live events → query/alert rationale.
+---
 
-Contribution & contact
-----------------------
+## Interview Talking Points
 
-- Want me to add a non-root container image for the collector, more polished dashboards, or CI tests for the eBPF logic? Open a PR or contact me.
+- Why eBPF was chosen instead of application-level instrumentation
+- Tradeoffs between sampling, thresholds, and full event capture
+- Perf buffer design and kernel-to-user communication
+- Prometheus histogram design and bucket strategy
+- Container security and required Linux capabilities
+- Operational considerations for running eBPF workloads in production
+- Potential alerting strategies for latency-sensitive services
 
-License
--------
+---
 
-This repository is MIT-licensed. (Update as appropriate.)
+## Future Enhancements
 
-Thanks for looking — this project showcases low-level systems engineering, pragmatic observability, and production-minded tradeoffs. It makes for a compact, compelling demo during interviews.
+- Ring buffer support for higher event throughput
+- Distributed metric aggregation
+- Advanced alerting and SLO-based monitoring
+- Historical trend analysis
+- Additional Linux scheduler instrumentation
 
+---
+
+## License
+
+MIT License
+
+---
+
+Thank you for taking the time to review this project.
+
+Wacker-Watch represents my continued exploration of Linux internals, observability engineering, and performance analysis. It combines kernel-level instrumentation with practical operational tooling and reflects the type of infrastructure engineering work I enjoy most.
